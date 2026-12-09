@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Btn, Carga, ErroCaixa, useRecurso, useToast } from "@/components/ui";
 import { ContratosTabela } from "@/components/tabela-contratos";
 import { fmtBRL, fmtData, hojeISO } from "@/lib/finance";
+import { contarPainel, filtrarPainel, FILTROS_PAINEL, type FiltroPainel } from "@/lib/ordenacao-painel";
 import type { ContratoVM, ResumoDashboard } from "@/lib/tipos";
 
 interface Dados {
   resumo: ResumoDashboard;
   atencao: ContratoVM[];
+  contratos?: ContratoVM[];
   hoje: string;
 }
 
@@ -72,10 +75,14 @@ function Destaque({ r }: { r: ResumoDashboard }) {
 }
 
 export default function PainelPage() {
-  const { dados, erro, carregando, recarregar } = useRecurso<Dados>("/api/dashboard");
+  const { dados, erro, carregando, recarregar } = useRecurso<Dados>("/api/dashboard?lista=1");
   const { avisar } = useToast();
 
   const r = dados?.resumo;
+  const [filtro, setFiltro] = useState<FiltroPainel>("TODOS");
+  const todos = useMemo(() => dados?.contratos ?? [], [dados]);
+  const contagem = useMemo(() => contarPainel(todos), [todos]);
+  const visiveis = useMemo(() => filtrarPainel(todos, filtro), [todos, filtro]);
 
   return (
     <div className="space-y-5">
@@ -130,33 +137,53 @@ export default function PainelPage() {
       ) : null}
 
       <section>
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight">Precisam de atenção</h2>
-          <p className="text-xs text-faint">
-            {dados?.atencao?.length
-              ? `${dados.atencao.length} contrato(s) atrasados, vencendo hoje ou elegíveis para renovação`
-              : "Nada pendente"}
-          </p>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight">Contratos</h2>
+          <p className="text-xs text-faint">Ordem: vencem hoje, atrasados, renovados e, por último, quitados</p>
         </div>
 
-        {dados && dados.atencao.length > 0 ? (
-          <>
-            <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-accent/30 bg-accent/10 px-3 py-2.5 text-xs text-[#c9d0ff]">
-              <span>
-                Renovação permitida quando o pagamento é ≥ aos juros contratados e ≤ ao total em
-                débito (total + multa de atraso − o que já foi recebido).
-              </span>
-              <Link href="/contratos" className="underline decoration-dotted hover:text-accent">
-                Ver todos os contratos
-              </Link>
-            </div>
-            <ContratosTabela contratos={dados.atencao} />
-          </>
-        ) : carregando ? null : (
-          <div className="rounded-2xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
-            Nenhum contrato precisa de atenção agora.
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar contratos por situação">
+          {FILTROS_PAINEL.map((f) => {
+            const ativo = filtro === f.valor;
+            return (
+              <button
+                key={f.valor}
+                onClick={() => setFiltro(f.valor)}
+                aria-pressed={ativo}
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                  ativo
+                    ? "border-accent bg-accent/15 text-accent"
+                    : "border-line2 bg-panel2 text-muted hover:border-accent/50 hover:text-ink"
+                }`}
+              >
+                {f.rotulo}
+                <span className={`tnum rounded-full px-1.5 text-xs ${ativo ? "bg-accent/25" : "bg-line"}`}>
+                  {contagem[f.valor]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {dados && (filtro === "TODOS" || filtro === "ATRASADO" || filtro === "HOJE") && contagem.ATRASADO + contagem.HOJE > 0 ? (
+          <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-accent/30 bg-accent/10 px-3 py-2.5 text-xs text-[#c9d0ff]">
+            <span>
+              Renovação permitida quando o pagamento é ≥ aos juros contratados e ≤ ao total em
+              débito (total + multa de atraso − o que já foi recebido).
+            </span>
+            <Link href="/contratos" className="underline decoration-dotted hover:text-accent">
+              Ver todos os contratos
+            </Link>
           </div>
-        )}
+        ) : null}
+
+        {dados ? (
+          <ContratosTabela
+            contratos={visiveis}
+            vazioTitulo={filtro === "TODOS" ? "Nenhum contrato cadastrado" : "Nenhum contrato nesta situação"}
+            vazioSub={filtro === "TODOS" ? "Crie o primeiro contrato na aba Contratos." : "Escolha outro filtro para ver os demais."}
+          />
+        ) : null}
       </section>
 
     </div>

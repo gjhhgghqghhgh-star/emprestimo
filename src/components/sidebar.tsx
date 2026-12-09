@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FileText, Gauge, LogOut, Upload, Users, Wallet } from "lucide-react";
+import { CalendarDays, FileText, Gauge, LogOut, Upload, Users, Wallet } from "lucide-react";
 import { api, fmtBRLFallback } from "@/lib/ui-helpers";
 
 const ITENS = [
@@ -11,6 +11,7 @@ const ITENS = [
   { href: "/contratos", rotulo: "Contratos", Icone: FileText },
   { href: "/clientes", rotulo: "Clientes", Icone: Users },
   { href: "/pagamentos", rotulo: "Pagamentos", Icone: Wallet },
+  { href: "/relatorio", rotulo: "Relatório", Icone: CalendarDays },
   { href: "/importar", rotulo: "Importar", Icone: Upload },
 ];
 
@@ -121,7 +122,7 @@ export function Sidebar({ usuario }: { usuario: UsuarioInfo }) {
       </header>
 
       {/* Barra inferior: celular */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 rounded-2xl border border-line bg-panel/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl border border-line bg-panel/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
         {ITENS.map(({ href, rotulo, Icone }) => {
           const ativo = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (

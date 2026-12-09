@@ -80,3 +80,43 @@ export interface ClienteVM {
   recebidoCents: number;
   contratosAbertos: number;
 }
+
+export interface RelatorioPagamento {
+  id: number;
+  data: string;
+  contratoId: number;
+  clienteNome: string;
+  tipo: string;
+  valorCents: number;
+  observacao: string | null;
+}
+
+export interface RelatorioMensal {
+  mes: string; // AAAA-MM
+  hoje: string;
+  recebido: {
+    totalCents: number;
+    qtdPagamentos: number;
+    pagamentosCents: number;
+    renovacoesCents: number;
+    quitacoesCents: number;
+    mesAnteriorCents: number;
+  };
+  emprestado: { qtd: number; capitalCents: number; jurosCents: number };
+  renovacoes: { qtd: number; valorCents: number };
+  vencimentos: { qtd: number; saldoCents: number };
+  situacaoHoje: { saldoAbertoCents: number; qtdAtrasados: number; multaAtrasoCents: number };
+  porDia: { dia: number; valorCents: number }[];
+  pagamentos: RelatorioPagamento[];
+  porCliente: { clienteId: number; clienteNome: string; valorCents: number; qtd: number }[];
+  novosContratos: {
+    id: number;
+    clienteNome: string;
+    dataEmprestimo: string;
+    modalidade: string;
+    capitalCents: number;
+    jurosCents: number;
+    taxa: number;
+  }[];
+  quitados: { id: number; clienteNome: string; quitadoEm: string; totalCents: number }[];
+}
