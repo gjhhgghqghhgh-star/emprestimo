@@ -139,8 +139,8 @@ export function Sidebar({
         aria-label="Mostrar menu"
         title="Mostrar menu"
         tabIndex={aberta ? -1 : 0}
-        className={`fixed left-4 top-5 z-40 hidden h-11 w-11 place-items-center rounded-xl border border-line bg-panel/90 text-muted shadow-xl backdrop-blur-xl transition-all duration-300 hover:text-ink lg:grid ${
-          aberta ? "pointer-events-none scale-90 opacity-0" : "scale-100 opacity-100"
+        className={`fixed inset-y-3 left-3 z-40 hidden w-12 items-start justify-center rounded-3xl border border-line bg-panel/80 pt-5 text-muted shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-accent/40 hover:bg-panel2 hover:text-ink lg:flex ${
+          aberta ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
         <PanelLeftOpen size={19} />
