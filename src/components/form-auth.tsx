@@ -37,9 +37,8 @@ export function FormAuth({ modo }: { modo: "login" | "cadastro" }) {
   return (
     <div>
       <div className="mb-8 flex items-center gap-3 lg:hidden">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#a3adff] to-[#6371f0] text-sm font-extrabold text-[#0a0f2a]">
-          R$
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/cifrao.webp" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
         <span className="text-[15px] font-bold tracking-tight">Controle de Empréstimos</span>
       </div>
 

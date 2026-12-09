@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, FileText, Gauge, LogOut, Upload, Users, Wallet } from "lucide-react";
+import { CalendarDays, FileText, Gauge, LogOut, PanelLeftClose, PanelLeftOpen, Upload, Users, Wallet } from "lucide-react";
 import { api, fmtBRLFallback } from "@/lib/ui-helpers";
 
 const ITENS = [
@@ -23,9 +23,14 @@ export interface UsuarioInfo {
 function Marca() {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#a3adff] to-[#6371f0] text-sm font-extrabold text-[#0a0f2a] shadow-[0_8px_24px_-8px_rgba(133,147,255,0.8)]">
-        R$
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/cifrao.webp"
+        alt=""
+        width={40}
+        height={40}
+        className="h-10 w-10 shrink-0 rounded-xl shadow-[0_8px_24px_-8px_rgba(133,147,255,0.8)]"
+      />
       <span className="text-[15px] font-bold leading-tight tracking-tight">
         Controle de
         <br />
@@ -52,16 +57,38 @@ function useSair() {
   };
 }
 
-export function Sidebar({ usuario }: { usuario: UsuarioInfo }) {
+export function Sidebar({
+  usuario,
+  aberta,
+  onAlternar,
+}: {
+  usuario: UsuarioInfo;
+  aberta: boolean;
+  onAlternar: () => void;
+}) {
   const pathname = usePathname();
   const sair = useSair();
 
   return (
     <>
       {/* Barra lateral: computador */}
-      <aside className="fixed inset-y-3 left-3 z-40 hidden w-60 flex-col rounded-3xl border border-line bg-panel/80 p-4 shadow-2xl backdrop-blur-xl lg:flex">
-        <div className="px-1 pb-5 pt-1">
+      <aside
+        inert={!aberta}
+        aria-hidden={!aberta}
+        className={`fixed inset-y-3 left-3 z-40 hidden w-60 flex-col rounded-3xl border border-line bg-panel/80 p-4 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-out lg:flex ${
+          aberta ? "translate-x-0" : "-translate-x-[calc(100%+1.5rem)]"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-1 px-1 pb-5 pt-1">
           <Marca />
+          <button
+            onClick={onAlternar}
+            aria-label="Ocultar menu"
+            title="Ocultar menu"
+            className="rounded-lg p-1.5 text-faint transition-colors hover:bg-panel2 hover:text-ink"
+          >
+            <PanelLeftClose size={18} />
+          </button>
         </div>
 
         <nav className="flex flex-col gap-1">
@@ -105,6 +132,19 @@ export function Sidebar({ usuario }: { usuario: UsuarioInfo }) {
           </div>
         </div>
       </aside>
+
+      {/* Botão para reabrir o menu (computador) */}
+      <button
+        onClick={onAlternar}
+        aria-label="Mostrar menu"
+        title="Mostrar menu"
+        tabIndex={aberta ? -1 : 0}
+        className={`fixed left-4 top-5 z-40 hidden h-11 w-11 place-items-center rounded-xl border border-line bg-panel/90 text-muted shadow-xl backdrop-blur-xl transition-all duration-300 hover:text-ink lg:grid ${
+          aberta ? "pointer-events-none scale-90 opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        <PanelLeftOpen size={19} />
+      </button>
 
       {/* Topo: celular */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-bg/80 px-4 py-3 backdrop-blur-xl lg:hidden">

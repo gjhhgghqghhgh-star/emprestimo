@@ -14,9 +14,8 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         <div className="absolute inset-0 bg-[radial-gradient(50rem_30rem_at_20%_0%,rgba(133,147,255,0.35),transparent_60%),radial-gradient(40rem_30rem_at_100%_100%,rgba(61,220,151,0.12),transparent_60%)]" />
         <div className="relative flex h-full flex-col justify-between p-12 xl:p-16">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#a3adff] to-[#6371f0] text-sm font-extrabold text-[#0a0f2a]">
-              R$
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cifrao.webp" alt="" width={44} height={44} className="h-11 w-11 rounded-xl" />
             <span className="text-base font-bold tracking-tight">Controle de Empréstimos</span>
           </div>
 

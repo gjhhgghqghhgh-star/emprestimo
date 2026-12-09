@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  icons: { icon: "/cifrao.webp" },
   title: "Controle de Empréstimos",
   description:
     "Sistema de controle de empréstimos: contratos, clientes, pagamentos, renovações e atrasos.",
