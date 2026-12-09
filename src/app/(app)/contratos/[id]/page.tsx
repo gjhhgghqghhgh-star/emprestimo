@@ -134,7 +134,7 @@ export default function ContratoDetalhePage() {
           cor={quitado ? "text-positive" : "text-accent"}
         />
         <Dado
-          rotulo={`Atraso · ${c.diasAtraso} dia(s)`}
+          rotulo={`Vencimento Atual | Atraso · ${c.diasAtraso} dia(s)`}
           valor={fmtData(c.vencimentoAtual)}
           cor={c.status === "ATRASADO" ? "text-negative" : c.status === "HOJE" ? "text-accent" : ""}
         />
