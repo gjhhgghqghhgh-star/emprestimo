@@ -40,9 +40,15 @@ export function isValidISO(v: unknown): v is string {
 }
 
 /** Data de hoje (fuso local do servidor/navegador) em ISO. */
-export function hojeISO(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function hojeISO(agora: Date = new Date()): string {
+  const p = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(agora);
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${v("year")}-${v("month")}-${v("day")}`;
 }
 
 export function addDays(iso: string, n: number): string {
