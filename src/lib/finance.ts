@@ -91,18 +91,17 @@ export function primeiroVencimento(dataEmprestimo: string, modalidade: Modalidad
 
 /**
  * Próximo vencimento após uma renovação.
- * Quinzenal: avança 15 dias a partir da data-base (vencimento atual ou data do pagamento, o que for mais tarde).
- * Mensal: avança um mês preservando o dia de referência do contrato (ajustando para o último dia do mês).
+ * A data-base é sempre a data efetiva do pagamento que renovou o contrato:
+ * quinzenal = +15 dias; mensal = +30 dias.
+ * O vencimento anterior nunca é usado para empurrar o novo ciclo pelo atraso.
  */
 export function proximoVencimento(
-  vencimentoAtual: string,
+  _vencimentoAtual: string,
   dataPagamento: string,
   modalidade: Modalidade,
-  diaReferencia: number,
+  _diaReferencia: number,
 ): string {
-  const base = diffDays(vencimentoAtual, dataPagamento) > 0 ? dataPagamento : vencimentoAtual;
-  if (modalidade === "quinzenal") return addDays(base, DIAS_CICLO);
-  return addMeses(base, 1, diaReferencia);
+  return addDays(dataPagamento, modalidade === "quinzenal" ? DIAS_CICLO : 30);
 }
 
 /* ------------------------------------------------------------------ */
