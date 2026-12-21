@@ -64,6 +64,7 @@ export default function CadastroPublicoPage() {
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const website = (e.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
     setErro("");
     if (!consentimento) {
       setErro("Confirme a leitura do aviso de privacidade para continuar.");
@@ -88,7 +89,7 @@ export default function CadastroPublicoPage() {
         body: JSON.stringify({
           ...campos,
           consentimento,
-          website: "",
+          website,
           arquivos: selecionados.map(({ tipo, file }) => ({
             tipo, nome: file.name, mimeType: file.type, tamanho: file.size,
           })),
@@ -123,12 +124,6 @@ export default function CadastroPublicoPage() {
       setCampos(INICIAL);
       setArquivos({ comprovante: null, rg_frente: null, rg_verso: null, foto_casa: null, selfie_identidade: null });
     } catch (err) {
-      if (cadastroId) {
-        await fetch("/api/cadastro/cancelar", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cadastroId }),
-        }).catch(() => {});
-      }
       setErro(err instanceof Error ? err.message : "Ocorreu um erro ao enviar o cadastro.");
     } finally {
       setEnviando(false);
