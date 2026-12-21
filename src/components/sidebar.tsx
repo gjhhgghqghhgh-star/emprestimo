@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CalendarDays, FileText, Gauge, LogOut, PanelLeftClose, PanelLeftOpen, Upload, Users, Wallet } from "lucide-react";
+import { CalendarDays, FileText, Gauge, LogOut, PanelLeftClose, PanelLeftOpen, Upload, Users, Wallet, ClipboardList } from "lucide-react";
 import { api, fmtBRLFallback } from "@/lib/ui-helpers";
 
 const ITENS = [
@@ -13,6 +13,7 @@ const ITENS = [
   { href: "/pagamentos", rotulo: "Pagamentos", Icone: Wallet },
   { href: "/relatorio", rotulo: "Relatório", Icone: CalendarDays },
   { href: "/importar", rotulo: "Importar", Icone: Upload },
+  { href: "/cadastros", rotulo: "Cadastros", Icone: ClipboardList },
 ];
 
 export interface UsuarioInfo {
@@ -162,7 +163,7 @@ export function Sidebar({
       </header>
 
       {/* Barra inferior: celular */}
-      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl border border-line bg-panel/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-7 rounded-2xl border border-line bg-panel/90 p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
         {ITENS.map(({ href, rotulo, Icone }) => {
           const ativo = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
