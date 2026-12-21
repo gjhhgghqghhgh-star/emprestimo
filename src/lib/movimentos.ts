@@ -21,9 +21,10 @@ function debitoDe(
   recebidoCents: number,
   quitadoEm: string | null,
   multaAcumuladaCents = 0,
+  ultimaRenovacao: string | null = null,
   hoje = hojeISO(),
 ) {
-  const multaCents = calcularMulta(vencimento, datasPagamento, hoje, quitadoEm, multaAcumuladaCents);
+  const multaCents = calcularMulta(vencimento, datasPagamento, hoje, quitadoEm, multaAcumuladaCents, ultimaRenovacao);
   const totalEmDebitoCents = totalCents + multaCents;
   return {
     multaCents,
@@ -32,15 +33,18 @@ function debitoDe(
   };
 }
 
-/** Multa já congelada nas renovações anteriores do contrato. */
-async function multaAcumuladaDe(contratoId: number): Promise<number> {
+/** Multa congelada e data da última renovação do contrato. */
+async function ultimaRenovacaoDe(contratoId: number) {
   const rents = await db
-    .select({ multaAcumulada: renovacoes.multaAcumulada })
+    .select({ multaAcumulada: renovacoes.multaAcumulada, data: renovacoes.dataPagamento })
     .from(renovacoes)
     .where(eq(renovacoes.contratoId, contratoId))
     .orderBy(asc(renovacoes.ciclo), asc(renovacoes.id));
-  if (!rents.length) return 0;
-  return toCents(rents[rents.length - 1].multaAcumulada ?? 0);
+  const ultima = rents[rents.length - 1];
+  return {
+    multaAcumuladaCents: toCents(ultima?.multaAcumulada ?? 0),
+    data: ultima?.data ?? null,
+  };
 }
 
 /**
@@ -94,7 +98,7 @@ export async function sincronizarContrato(contratoId: number, restaurarOriginal 
   let acumulado = 0;
   for (let i = 0; i < 5; i++) {
     multaCents =
-      multaAcumuladaCents + calcularAtraso(vencimentoAtual, datas, hoje, referencia).multa;
+      multaAcumuladaCents + calcularAtraso(vencimentoAtual, datas, hoje, referencia, rents.at(-1)?.dataPagamento).multa;
     totalEmDebitoCents = totalCents + multaCents;
     acumulado = 0;
     let achou: string | null = null;
@@ -163,14 +167,15 @@ export async function renovarContrato(contratoId: number, entrada: MovimentoEntr
   if (!entrada.data || !/^\d{4}-\d{2}-\d{2}$/.test(entrada.data)) throw new HttpError("Informe uma data válida.");
   if (!Number.isFinite(entrada.valorCents) || entrada.valorCents <= 0) throw new HttpError("Informe um valor maior que zero.");
 
-  const [pags, multaAcumuladaCents] = await Promise.all([
+  const [pags, ultima] = await Promise.all([
     db
       .select()
       .from(pagamentos)
       .where(eq(pagamentos.contratoId, contratoId))
       .orderBy(asc(pagamentos.data), asc(pagamentos.id)),
-    multaAcumuladaDe(contratoId),
+    ultimaRenovacaoDe(contratoId),
   ]);
+  const { multaAcumuladaCents } = ultima;
   const recebidoCents = pags.reduce((s, p) => s + toCents(p.valor), 0);
   const datas = pags.map((p) => p.data);
 
@@ -182,6 +187,7 @@ export async function renovarContrato(contratoId: number, entrada: MovimentoEntr
     recebidoCents,
     c.quitadoEm,
     multaAcumuladaCents,
+    ultima.data,
   );
   if (debito.saldoCents <= 0) throw new HttpError("Este contrato já está quitado.");
 
@@ -212,12 +218,17 @@ export async function renovarContrato(contratoId: number, entrada: MovimentoEntr
     .orderBy(asc(renovacoes.ciclo));
   const ciclo = (anteriores[anteriores.length - 1]?.ciclo ?? 0) + 1;
   const vencimentoAnterior = c.vencimentoAtual;
-  const novo = proximoVencimento(vencimentoAnterior, entrada.data, c.modalidade as Modalidade, c.diaReferencia);
+  const novo = proximoVencimento(vencimentoAnterior, c.modalidade as Modalidade, c.diaReferencia);
 
   // A renovação interrompe o cálculo do atraso: a multa do ciclo atual é congelada
   // aqui e permanece no saldo devedor (interromper não significa apagar).
-  const multaDoCiclo = calcularAtraso(vencimentoAnterior, [...datas, entrada.data], entrada.data)
-    .multa;
+  const multaDoCiclo = calcularAtraso(
+    vencimentoAnterior,
+    [...datas, entrada.data],
+    entrada.data,
+    null,
+    ultima.data,
+  ).multa;
   const multaNova = multaAcumuladaCents + multaDoCiclo;
 
   await db.insert(renovacoes).values({
@@ -249,13 +260,15 @@ export async function quitarContrato(contratoId: number, entrada: MovimentoEntra
     .where(eq(pagamentos.contratoId, contratoId))
     .orderBy(asc(pagamentos.data), asc(pagamentos.id));
   const recebido = pags.reduce((s, p) => s + toCents(p.valor), 0);
+  const ultima = await ultimaRenovacaoDe(contratoId);
   const debito = debitoDe(
     c.vencimentoAtual,
     pags.map((p) => p.data),
     toCents(c.total),
     recebido,
     c.quitadoEm,
-    await multaAcumuladaDe(contratoId),
+    ultima.multaAcumuladaCents,
+    ultima.data,
   );
   const saldo = debito.saldoCents;
   if (saldo <= 0) throw new HttpError("Este contrato já está quitado.");

@@ -219,7 +219,7 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      const novoVenc = paraDataISO(linha.novoVencimento) ?? proximoVencimento(alvo.venc, dataPagamento, alvo.modalidade, alvo.diaRef);
+      const novoVenc = paraDataISO(linha.novoVencimento) ?? proximoVencimento(alvo.venc, alvo.modalidade, alvo.diaRef);
 
       const pagamento = await db
         .insert(pagamentos)

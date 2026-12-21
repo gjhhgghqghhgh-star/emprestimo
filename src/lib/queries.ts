@@ -41,6 +41,7 @@ export function montarContratoVM(
     pags.map((p) => p.data),
     hoje,
     c.quitadoEm,
+    rents.at(-1)?.dataPagamento,
   );
   const multaAcumuladaCents = rents.length ? rents[rents.length - 1].multaAcumuladaCents : 0;
   const multaCents = multaAcumuladaCents + atraso.multa;
@@ -74,7 +75,7 @@ export function montarContratoVM(
     vencimentoAtual: c.vencimentoAtual,
     proximoVencimento: quitado
       ? null
-      : proximoVencimento(c.vencimentoAtual, hoje, c.modalidade as Modalidade, c.diaReferencia),
+      : proximoVencimento(c.vencimentoAtual, c.modalidade as Modalidade, c.diaReferencia),
     diaReferencia: c.diaReferencia,
     quitadoEm: c.quitadoEm,
     observacoes: c.observacoes,

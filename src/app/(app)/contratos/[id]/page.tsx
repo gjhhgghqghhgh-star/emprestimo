@@ -180,7 +180,9 @@ export default function ContratoDetalhePage() {
             quando existe pagamento registrado — a contagem vai do vencimento até a data do último
             pagamento feito depois do vencimento, ou até hoje quando não há pagamento posterior. Uma
             renovação interrompe o cálculo, mas não apaga a multa já acumulada — ela continua no
-            saldo devedor. Renovação aceita pagamentos ≥ aos juros e ≤ ao total em débito.
+            saldo devedor. O novo vencimento é contado a partir do vencimento anterior (15 dias ou 1
+            mês): os dias de atraso não são somados a ele. Renovação aceita pagamentos ≥ aos juros e
+            ≤ ao total em débito.
             {c.observacoes ? (
               <span className="mt-2 block text-muted">Observações: {c.observacoes}</span>
             ) : null}

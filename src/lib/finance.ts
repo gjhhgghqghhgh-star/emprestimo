@@ -91,18 +91,18 @@ export function primeiroVencimento(dataEmprestimo: string, modalidade: Modalidad
 
 /**
  * Próximo vencimento após uma renovação.
- * Quinzenal: avança 15 dias a partir da data-base (vencimento atual ou data do pagamento, o que for mais tarde).
- * Mensal: avança um mês preservando o dia de referência do contrato (ajustando para o último dia do mês).
+ * Parte sempre do vencimento atual, nunca da data do pagamento: os dias de atraso
+ * geram multa, mas não são somados ao novo vencimento.
+ * Quinzenal: vencimento atual + 15 dias.
+ * Mensal: um mês depois, no dia de referência do contrato (ou no último dia do mês).
  */
 export function proximoVencimento(
   vencimentoAtual: string,
-  dataPagamento: string,
   modalidade: Modalidade,
   diaReferencia: number,
 ): string {
-  const base = diffDays(vencimentoAtual, dataPagamento) > 0 ? dataPagamento : vencimentoAtual;
-  if (modalidade === "quinzenal") return addDays(base, DIAS_CICLO);
-  return addMeses(base, 1, diaReferencia);
+  if (modalidade === "quinzenal") return addDays(vencimentoAtual, DIAS_CICLO);
+  return addMeses(vencimentoAtual, 1, diaReferencia);
 }
 
 /* ------------------------------------------------------------------ */
@@ -177,8 +177,12 @@ export function calcularMulta(
   hoje: string,
   quitadoEm: string | null,
   multaAcumuladaCents = 0,
+  ultimaRenovacao: string | null = null,
 ): number {
-  return multaAcumuladaCents + calcularAtraso(vencimento, datasPagamento, hoje, quitadoEm).multa;
+  return (
+    multaAcumuladaCents +
+    calcularAtraso(vencimento, datasPagamento, hoje, quitadoEm, ultimaRenovacao).multa
+  );
 }
 
 /** Centavos → "1234.56" (valor puro, para inputs) */
@@ -226,25 +230,31 @@ export function calcularContrato(
  *
  * Contrato quitado (`quitadoEm`): a multa congela na data da quitação, para o saldo
  * não voltar a crescer depois de liquidado.
+ *
+ * Renovação paga com atraso maior que um ciclo (`ultimaRenovacao`): o novo vencimento
+ * já nasce vencido, mas os dias até a data da renovação já entraram na multa congelada.
+ * A contagem começa então na data da renovação, para não cobrar o mesmo dia duas vezes.
  */
 export function calcularAtraso(
   vencimento: string,
   datasPagamento: string[],
   hoje: string,
   quitadoEm: string | null = null,
+  ultimaRenovacao: string | null = null,
 ): { dias: number; multa: number; fim: string | null } {
+  const inicio = ultimaRenovacao && ultimaRenovacao > vencimento ? ultimaRenovacao : vencimento;
   if (quitadoEm) {
-    const dias = Math.max(0, diffDays(vencimento, quitadoEm));
+    const dias = Math.max(0, diffDays(inicio, quitadoEm));
     return { dias, multa: dias * JURO_ATRASO_DIA_CENTS, fim: dias > 0 ? quitadoEm : null };
   }
   const pagos = datasPagamento.filter(Boolean).sort();
-  const posteriores = pagos.filter((d) => diffDays(vencimento, d) > 0);
+  const posteriores = pagos.filter((d) => diffDays(inicio, d) > 0);
   if (posteriores.length) {
     const fim = posteriores[posteriores.length - 1];
-    const dias = Math.max(0, diffDays(vencimento, fim));
+    const dias = Math.max(0, diffDays(inicio, fim));
     return { dias, multa: dias * JURO_ATRASO_DIA_CENTS, fim };
   }
-  const dias = Math.max(0, diffDays(vencimento, hoje));
+  const dias = Math.max(0, diffDays(inicio, hoje));
   return { dias, multa: dias * JURO_ATRASO_DIA_CENTS, fim: dias > 0 ? hoje : null };
 }
 
