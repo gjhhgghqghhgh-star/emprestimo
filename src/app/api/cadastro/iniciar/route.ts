@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
     if (arquivos.length !== TIPOS.length) throw new HttpError("Envie os cinco documentos solicitados.");
     const vistos = new Set<string>();
     let total = 0;
-    const descricoes = arquivos.map((item: Record<string, unknown>) => {
+    type DescricaoArquivo = { tipo: TipoArquivo; mimeType: string; tamanho: number; nomeOriginal: string };
+    const descricoes: DescricaoArquivo[] = arquivos.map((item: Record<string, unknown>): DescricaoArquivo => {
       if (!item || typeof item !== "object") throw new HttpError("A lista de documentos contém itens inválidos.");
       const tipo = texto(item.tipo, 32) as TipoArquivo;
       const mimeType = texto(item.mimeType, 80);
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
     if (!dono[0]) throw new HttpError("A conta vinculada ao cadastro não foi encontrada.", 503);
 
     const batch = randomUUID();
-    const registrosArquivos = descricoes.map((f) => ({
+    const registrosArquivos = descricoes.map((f: DescricaoArquivo) => ({
       ...f,
       storagePath: `cadastros/${dono[0].id}/${batch}/${f.tipo}-${randomUUID()}.${EXT[f.mimeType]}`,
     }));
@@ -125,14 +126,14 @@ export async function POST(req: NextRequest) {
         consentimentoEm: new Date(),
       }).returning({ id: cadastrosPublicos.id });
       await tx.insert(cadastrosArquivos).values(
-        registrosArquivos.map((f) => ({ ...f, cadastroId: novo.id })),
+        registrosArquivos.map((f: DescricaoArquivo & { storagePath: string }) => ({ ...f, cadastroId: novo.id })),
       );
       return novo;
     });
 
     try {
       const storage = supabaseAdmin().storage.from(BUCKET_CADASTROS);
-      const uploads = await Promise.all(registrosArquivos.map(async (f) => {
+      const uploads = await Promise.all(registrosArquivos.map(async (f: DescricaoArquivo & { storagePath: string }) => {
         const { data, error } = await storage.createSignedUploadUrl(f.storagePath, { upsert: false });
         if (error || !data) throw new Error(error?.message ?? "Não foi possível preparar o envio dos documentos.");
         return { tipo: f.tipo, path: data.path, token: data.token };
