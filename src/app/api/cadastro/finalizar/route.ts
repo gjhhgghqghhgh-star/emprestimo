@@ -11,10 +11,10 @@ export async function POST(req: NextRequest) {
     const cadastroId = Number(body.cadastroId);
     if (!Number.isSafeInteger(cadastroId) || cadastroId <= 0) throw new HttpError("Cadastro inválido.");
 
-    const emailDono = process.env.CADASTRO_OWNER_EMAIL?.trim().toLowerCase();
-    if (!emailDono) throw new HttpError("Cadastro público não configurado.", 503);
+    const emailDono = process.env.CADASTRO_ACCOUNT_EMAIL?.trim().toLowerCase();
+    if (!emailDono) throw new HttpError("Link de cadastro não configurado para esta conta.", 503);
     const dono = await db.select({ id: usuarios.id }).from(usuarios).where(eq(usuarios.email, emailDono)).limit(1);
-    if (!dono[0]) throw new HttpError("Conta responsável não encontrada.", 503);
+    if (!dono[0]) throw new HttpError("Conta vinculada ao cadastro não encontrada.", 503);
 
     const rows = await db.select().from(cadastrosPublicos)
       .where(and(eq(cadastrosPublicos.id, cadastroId), eq(cadastrosPublicos.usuarioId, dono[0].id)))
