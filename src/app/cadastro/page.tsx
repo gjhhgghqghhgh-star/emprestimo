@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent, type HTMLInputTypeAttribute } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { CheckCircle2, FileImage, FileText, ShieldCheck, UploadCloud } from "lucide-react";
 
@@ -26,7 +26,7 @@ const INICIAL: Campos = {
 };
 
 function Campo({ label, value, onChange, required = true, type = "text", placeholder = "" }: {
-  label: string; value: string; onChange: (v: string) => void; required?: boolean; type?: string; placeholder?: string;
+  label: string; value: string; onChange: (v: string) => void; required?: boolean; type?: HTMLInputTypeAttribute; placeholder?: string;
 }) {
   return (
     <label className="block">
@@ -64,6 +64,7 @@ export default function CadastroPublicoPage() {
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formElement = e.currentTarget;
     const website = (e.currentTarget.elements.namedItem("website") as HTMLInputElement | null)?.value ?? "";
     setErro("");
     if (!consentimento) {
@@ -121,6 +122,7 @@ export default function CadastroPublicoPage() {
       const resultado = await finalizar.json();
       if (!finalizar.ok) throw new Error(resultado.erro ?? "Não foi possível concluir o cadastro.");
       setConcluido(true);
+      formElement.reset();
       setCampos(INICIAL);
       setArquivos({ comprovante: null, rg_frente: null, rg_verso: null, foto_casa: null, selfie_identidade: null });
     } catch (err) {
