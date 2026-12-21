@@ -100,7 +100,7 @@ export function FormAuth({ modo }: { modo: "login" | "cadastro" }) {
 
       <p className="mt-6 text-sm text-muted">
         {cadastro ? "Já tem conta? " : "Ainda não tem conta? "}
-        <Link href={cadastro ? "/login" : "/cadastro"} className="font-semibold text-accent hover:underline">
+        <Link href={cadastro ? "/login" : "/criar-conta"} className="font-semibold text-accent hover:underline">
           {cadastro ? "Entrar" : "Criar conta"}
         </Link>
       </p>
