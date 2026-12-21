@@ -25,14 +25,14 @@ const INICIAL: Campos = {
   familiar2Nome: "", familiar2Telefone: "", familiar2Parentesco: "",
 };
 
-function Campo({ label, value, onChange, required = true, type = "text", placeholder = "" }: {
-  label: string; value: string; onChange: (v: string) => void; required?: boolean; type?: HTMLInputTypeAttribute; placeholder?: string;
+function Campo({ label, value, onChange, required = true, type = "text", placeholder = "", maxLength = 180, inputMode }: {
+  label: string; value: string; onChange: (v: string) => void; required?: boolean; type?: HTMLInputTypeAttribute; placeholder?: string; maxLength?: number; inputMode?: "text" | "numeric" | "tel";
 }) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-semibold text-muted">{label}{required ? " *" : ""}</span>
       <input className="campo" type={type} value={value} required={required} placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)} maxLength={180} />
+        onChange={(e) => onChange(e.target.value)} maxLength={maxLength} inputMode={inputMode} />
     </label>
   );
 }
@@ -54,7 +54,7 @@ export default function CadastroPublicoPage() {
   }
 
   async function alterarCep(valor: string) {
-    const cep = valor.replace(/\D/g, "").slice(0, 8);
+    const cep = valor.replace(/[^0-9]/g, "").slice(0, 8);
     alterar("cep", cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep);
     const id = ++consultaCepId.current;
     if (cep.length !== 8) {
@@ -197,7 +197,7 @@ export default function CadastroPublicoPage() {
           <div><h2 className="text-base font-bold">2. Endereço residencial</h2><p className="mt-1 text-xs text-faint">Informe o endereço completo onde reside.</p></div>
           <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
             <div>
-              <Campo label="CEP" value={campos.cep} onChange={alterarCep} placeholder="00000-000" />
+              <Campo label="CEP" value={campos.cep} onChange={alterarCep} placeholder="00000-000" maxLength={9} inputMode="numeric" />
               <p className="mt-1.5 text-xs text-faint" aria-live="polite">
                 {consultaCep === "loading" ? "Consultando CEP…" : consultaCep === "success" ? "Endereço preenchido automaticamente. Confira os dados." : consultaCep === "not-found" ? "CEP não encontrado. Confira o número ou preencha o endereço manualmente." : consultaCep === "error" ? "Não foi possível consultar o CEP agora. Você pode preencher o endereço manualmente." : "Digite os 8 números do CEP para preencher o endereço automaticamente."}
               </p>
