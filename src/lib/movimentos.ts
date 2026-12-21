@@ -212,6 +212,7 @@ export async function renovarContrato(contratoId: number, entrada: MovimentoEntr
     .orderBy(asc(renovacoes.ciclo));
   const ciclo = (anteriores[anteriores.length - 1]?.ciclo ?? 0) + 1;
   const vencimentoAnterior = c.vencimentoAtual;
+  // O novo ciclo começa na data efetiva da renovação, mesmo quando houve atraso.
   const novo = proximoVencimento(vencimentoAnterior, entrada.data, c.modalidade as Modalidade, c.diaReferencia);
 
   // A renovação interrompe o cálculo do atraso: a multa do ciclo atual é congelada

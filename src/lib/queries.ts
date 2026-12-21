@@ -72,6 +72,7 @@ export function montarContratoVM(
     totalEmDebitoCents,
     vencimentoOriginal: c.vencimentoOriginal,
     vencimentoAtual: c.vencimentoAtual,
+    // A previsão parte da data de referência atual; renovações reais usam a data do pagamento.
     proximoVencimento: quitado
       ? null
       : proximoVencimento(c.vencimentoAtual, hoje, c.modalidade as Modalidade, c.diaReferencia),
