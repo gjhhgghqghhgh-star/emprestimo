@@ -1,6 +1,6 @@
 # Cadastro público de clientes
 
-O formulário público fica em `/cadastro`. A área administrativa para consultar envios fica em `/cadastros` e exige login.
+O formulário público fica em `/cadastro`. A área `/cadastros` fica dentro do painel normal do site e exige o login da mesma conta que recebe os cadastros. Não existe uma segunda conta administrativa.
 
 ## O que coleta
 
@@ -29,7 +29,7 @@ A migração cria as tabelas `cadastros_publicos` e `cadastros_arquivos`, ativa 
 
 Em **Project → Settings → Environment Variables**, configure:
 
-- `CADASTRO_OWNER_EMAIL`: e-mail exato da conta administrativa já cadastrada no sistema. Os formulários recebidos ficam vinculados somente a essa conta.
+- `CADASTRO_ACCOUNT_EMAIL`: e-mail exato da sua conta normal de acesso ao site (a mesma usada para entrar e gerenciar clientes/contratos). Não crie uma conta administrativa separada. Os formulários recebidos ficam vinculados a essa conta.
 - `SUPABASE_URL`: URL do projeto Supabase.
 - `SUPABASE_SERVICE_ROLE_KEY`: chave secreta de serviço do Supabase. **Nunca** use o prefixo `NEXT_PUBLIC_` nesta chave.
 - `NEXT_PUBLIC_SUPABASE_URL`: URL do mesmo projeto Supabase.
@@ -42,7 +42,7 @@ Depois de salvar as variáveis, faça um novo deploy na Vercel.
 ## Links
 
 - Formulário para enviar aos clientes: `https://SEU-DOMINIO/cadastro`
-- Área administrativa: `https://SEU-DOMINIO/cadastros`
+- Área de cadastros recebidos dentro do painel: `https://SEU-DOMINIO/cadastros`
 
 ## Limites e proteção
 
