@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { api, HttpError } from "@/lib/api";
 import { db } from "@/db";
@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
     const vistos = new Set<string>();
     let total = 0;
     const descricoes = arquivos.map((item: Record<string, unknown>) => {
+      if (!item || typeof item !== "object") throw new HttpError("A lista de documentos contém itens inválidos.");
       const tipo = texto(item.tipo, 32) as TipoArquivo;
       const mimeType = texto(item.mimeType, 80);
       const tamanho = Number(item.tamanho);
@@ -99,7 +100,6 @@ export async function POST(req: NextRequest) {
     const batch = randomUUID();
     const registrosArquivos = descricoes.map((f) => ({
       ...f,
-      cadastroId: 0,
       storagePath: `cadastros/${dono[0].id}/${batch}/${f.tipo}-${randomUUID()}.${EXT[f.mimeType]}`,
     }));
 
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
         consentimentoEm: new Date(),
       }).returning({ id: cadastrosPublicos.id });
       await tx.insert(cadastrosArquivos).values(
-        registrosArquivos.map(({ cadastroId: _unused, ...f }) => ({ ...f, cadastroId: novo.id })),
+        registrosArquivos.map((f) => ({ ...f, cadastroId: novo.id })),
       );
       return novo;
     });
