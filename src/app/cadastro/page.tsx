@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent, type HTMLInputTypeAttribute } from "react";
+import { useState, useRef, type ChangeEvent, type FormEvent, type HTMLInputTypeAttribute } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { CheckCircle2, FileImage, FileText, ShieldCheck, UploadCloud } from "lucide-react";
 
@@ -46,9 +46,43 @@ export default function CadastroPublicoPage() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [concluido, setConcluido] = useState(false);
+  const [consultaCep, setConsultaCep] = useState<"idle" | "loading" | "success" | "not-found" | "error">("idle");
+  const consultaCepId = useRef(0);
 
   function alterar<K extends keyof Campos>(chave: K, valor: Campos[K]) {
     setCampos((atual) => ({ ...atual, [chave]: valor }));
+  }
+
+  async function alterarCep(valor: string) {
+    const cep = valor.replace(/\\D/g, "").slice(0, 8);
+    alterar("cep", cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep);
+    const id = ++consultaCepId.current;
+    if (cep.length !== 8) {
+      setConsultaCep("idle");
+      return;
+    }
+
+    setConsultaCep("loading");
+    try {
+      const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { cache: "no-store" });
+      if (!resposta.ok) throw new Error("Falha na consulta");
+      const endereco = await resposta.json();
+      if (id !== consultaCepId.current) return;
+      if (endereco.erro) {
+        setConsultaCep("not-found");
+        return;
+      }
+      setCampos((atual) => ({
+        ...atual,
+        logradouro: endereco.logradouro || atual.logradouro,
+        bairro: endereco.bairro || atual.bairro,
+        cidade: endereco.localidade || atual.cidade,
+        uf: endereco.uf || atual.uf,
+      }));
+      setConsultaCep("success");
+    } catch {
+      if (id === consultaCepId.current) setConsultaCep("error");
+    }
   }
 
   function selecionar(tipo: TipoArquivo, e: ChangeEvent<HTMLInputElement>) {
@@ -162,7 +196,12 @@ export default function CadastroPublicoPage() {
         <section className="cartao space-y-4 p-4 sm:p-6">
           <div><h2 className="text-base font-bold">2. Endereço residencial</h2><p className="mt-1 text-xs text-faint">Informe o endereço completo onde reside.</p></div>
           <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-            <Campo label="CEP" value={campos.cep} onChange={(v) => alterar("cep", v)} placeholder="00000-000" />
+            <div>
+              <Campo label="CEP" value={campos.cep} onChange={alterarCep} placeholder="00000-000" />
+              <p className="mt-1.5 text-xs text-faint" aria-live="polite">
+                {consultaCep === "loading" ? "Consultando CEP…" : consultaCep === "success" ? "Endereço preenchido automaticamente. Confira os dados." : consultaCep === "not-found" ? "CEP não encontrado. Confira o número ou preencha o endereço manualmente." : consultaCep === "error" ? "Não foi possível consultar o CEP agora. Você pode preencher o endereço manualmente." : "Digite os 8 números do CEP para preencher o endereço automaticamente."}
+              </p>
+            </div>
             <Campo label="Rua / Avenida" value={campos.logradouro} onChange={(v) => alterar("logradouro", v)} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
