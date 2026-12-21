@@ -219,7 +219,9 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      const novoVenc = paraDataISO(linha.novoVencimento) ?? proximoVencimento(alvo.venc, dataPagamento, alvo.modalidade, alvo.diaRef);
+      // Não confiar no vencimento calculado/importado na planilha: cada ciclo começa
+      // na data efetiva do pagamento da renovação (+15 ou +30 dias).
+      const novoVenc = proximoVencimento(alvo.venc, dataPagamento, alvo.modalidade, alvo.diaRef);
 
       const pagamento = await db
         .insert(pagamentos)
