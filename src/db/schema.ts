@@ -1,5 +1,6 @@
 import {
   date,
+  customType,
   index,
   integer,
   numeric,
@@ -123,3 +124,50 @@ export type Cliente = typeof clientes.$inferSelect;
 export type Contrato = typeof contratos.$inferSelect;
 export type Pagamento = typeof pagamentos.$inferSelect;
 export type Renovacao = typeof renovacoes.$inferSelect;
+
+
+/** Cadastro público independente; anexos são guardados em bytea no PostgreSQL, sem URL pública. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const cadastrosPublicos = pgTable(
+  "cadastros_publicos",
+  {
+    id: serial("id").primaryKey(),
+    usuarioId: integer("usuario_id").notNull().references(() => usuarios.id, { onDelete: "cascade" }),
+    nome: varchar("nome", { length: 160 }).notNull(),
+    telefone: varchar("telefone", { length: 40 }).notNull(),
+    cep: varchar("cep", { length: 12 }).notNull(),
+    logradouro: varchar("logradouro", { length: 180 }).notNull(),
+    numero: varchar("numero", { length: 30 }).notNull(),
+    complemento: varchar("complemento", { length: 100 }),
+    bairro: varchar("bairro", { length: 100 }).notNull(),
+    cidade: varchar("cidade", { length: 100 }).notNull(),
+    uf: varchar("uf", { length: 2 }).notNull(),
+    familiar1Nome: varchar("familiar1_nome", { length: 160 }).notNull(),
+    familiar1Telefone: varchar("familiar1_telefone", { length: 40 }).notNull(),
+    familiar1Parentesco: varchar("familiar1_parentesco", { length: 60 }),
+    familiar2Nome: varchar("familiar2_nome", { length: 160 }).notNull(),
+    familiar2Telefone: varchar("familiar2_telefone", { length: 40 }).notNull(),
+    familiar2Parentesco: varchar("familiar2_parentesco", { length: 60 }),
+    consentimentoEm: timestamp("consentimento_em").notNull(),
+    criadoEm: timestamp("criado_em").notNull().defaultNow(),
+  },
+  (t) => [index("cadastros_publicos_usuario_idx").on(t.usuarioId), index("cadastros_publicos_criado_idx").on(t.criadoEm)],
+);
+
+export const cadastrosArquivos = pgTable(
+  "cadastros_arquivos",
+  {
+    id: serial("id").primaryKey(),
+    cadastroId: integer("cadastro_id").notNull().references(() => cadastrosPublicos.id, { onDelete: "cascade" }),
+    tipo: varchar("tipo", { length: 32 }).notNull(),
+    nomeOriginal: varchar("nome_original", { length: 180 }).notNull(),
+    mimeType: varchar("mime_type", { length: 80 }).notNull(),
+    tamanho: integer("tamanho").notNull(),
+    conteudo: bytea("conteudo").notNull(),
+    criadoEm: timestamp("criado_em").notNull().defaultNow(),
+  },
+  (t) => [index("cadastros_arquivos_cadastro_idx").on(t.cadastroId)],
+);
