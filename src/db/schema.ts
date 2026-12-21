@@ -1,6 +1,5 @@
 import {
   date,
-  customType,
   index,
   integer,
   numeric,
@@ -126,11 +125,8 @@ export type Pagamento = typeof pagamentos.$inferSelect;
 export type Renovacao = typeof renovacoes.$inferSelect;
 
 
-/** Cadastro público independente; anexos são guardados em bytea no PostgreSQL, sem URL pública. */
-const bytea = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType: () => "bytea",
-});
 
+/** Cadastros enviados pelo link público. Documentos ficam em bucket privado do Supabase Storage. */
 export const cadastrosPublicos = pgTable(
   "cadastros_publicos",
   {
@@ -151,6 +147,7 @@ export const cadastrosPublicos = pgTable(
     familiar2Nome: varchar("familiar2_nome", { length: 160 }).notNull(),
     familiar2Telefone: varchar("familiar2_telefone", { length: 40 }).notNull(),
     familiar2Parentesco: varchar("familiar2_parentesco", { length: 60 }),
+    status: varchar("status", { length: 20 }).notNull().default("PENDENTE"),
     consentimentoEm: timestamp("consentimento_em").notNull(),
     criadoEm: timestamp("criado_em").notNull().defaultNow(),
   },
@@ -166,7 +163,7 @@ export const cadastrosArquivos = pgTable(
     nomeOriginal: varchar("nome_original", { length: 180 }).notNull(),
     mimeType: varchar("mime_type", { length: 80 }).notNull(),
     tamanho: integer("tamanho").notNull(),
-    conteudo: bytea("conteudo").notNull(),
+    storagePath: text("storage_path").notNull().unique(),
     criadoEm: timestamp("criado_em").notNull().defaultNow(),
   },
   (t) => [index("cadastros_arquivos_cadastro_idx").on(t.cadastroId)],
