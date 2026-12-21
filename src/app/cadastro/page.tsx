@@ -54,7 +54,7 @@ export default function CadastroPublicoPage() {
   }
 
   async function alterarCep(valor: string) {
-    const cep = valor.replace(/\\D/g, "").slice(0, 8);
+    const cep = valor.replace(/\D/g, "").slice(0, 8);
     alterar("cep", cep.length > 5 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : cep);
     const id = ++consultaCepId.current;
     if (cep.length !== 8) {
