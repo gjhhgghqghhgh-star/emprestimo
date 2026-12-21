@@ -92,10 +92,10 @@ export async function POST(req: NextRequest) {
     if (TIPOS.some((tipo) => !vistos.has(tipo))) throw new HttpError("Faltam documentos obrigatórios.");
     if (total > MAX_TOTAL) throw new HttpError("O tamanho total dos documentos não pode ultrapassar 30 MB.");
 
-    const emailDono = process.env.CADASTRO_OWNER_EMAIL?.trim().toLowerCase();
-    if (!emailDono) throw new HttpError("O cadastro público ainda não foi configurado pelo administrador.", 503);
+    const emailDono = process.env.CADASTRO_ACCOUNT_EMAIL?.trim().toLowerCase();
+    if (!emailDono) throw new HttpError("O link de cadastro ainda não foi configurado para esta conta.", 503);
     const dono = await db.select({ id: usuarios.id }).from(usuarios).where(eq(usuarios.email, emailDono)).limit(1);
-    if (!dono[0]) throw new HttpError("A conta responsável pelo cadastro não foi encontrada.", 503);
+    if (!dono[0]) throw new HttpError("A conta vinculada ao cadastro não foi encontrada.", 503);
 
     const batch = randomUUID();
     const registrosArquivos = descricoes.map((f) => ({
